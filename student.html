@@ -37,15 +37,22 @@
       attribution: "&copy; OpenStreetMap contributors"
     }).addTo(map);
 
-    // Stops: replace 0, 0 with real lat/lng (Google Maps: long-press the stop, copy the numbers).
+    // Stops in route order. A stop left at 0, 0 is hidden until you add its numbers.
     const stops = [
-      { name: "Nilakottai", lat: 0, lng: 0 },
-      { name: "Sembatti", lat: 0, lng: 0 },
-      { name: "Chinnalapatti", lat: 0, lng: 0 },
-      { name: "College", lat: 0, lng: 0 }
+      { name: "Nilakottai Bus Stand", lat: 10.1637566, lng: 77.8544067 },
+      { name: "Mariyamman Kovil", lat: 0, lng: 0 },
+      { name: "Ottupatti", lat: 0, lng: 0 },
+      { name: "Sempatti", lat: 10.286144, lng: 77.87658 },
+      { name: "Chinnalapatti", lat: 10.282526, lng: 77.928012 },
+      { name: "A. Vellodu", lat: 10.319334, lng: 77.952053 },
+      { name: "College", lat: 10.419491, lng: 78.046256 }
     ];
-    stops.filter(s => s.lat !== 0).forEach(s =>
-      L.marker([s.lat, s.lng]).addTo(map).bindPopup(s.name));
+    const known = stops.filter(s => s.lat !== 0);
+    const route = known.map(s => [s.lat, s.lng]);
+    L.polyline(route, { color: "#1d6fb8", weight: 3, dashArray: "6 8" }).addTo(map);
+    known.forEach(s =>
+      L.marker([s.lat, s.lng]).addTo(map).bindPopup(s.name).bindTooltip(s.name));
+    map.fitBounds(route, { padding: [30, 30] });
 
     let busMarker = null, lastTime = null;
     db.ref("buses/bus1/current").on("value", (snap) => {
